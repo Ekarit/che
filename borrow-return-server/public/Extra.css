@@ -1,0 +1,61 @@
+/* ลวดลายพื้นหลังหลังล็อกอิน + หน้ากราฟ — ใช้ตัวแปรสีของธีมเดิม จึงเปลี่ยนตามสว่าง/มืดเอง */
+:root,:root[data-theme="light"]{
+ --pt-ring:rgba(34,197,94,.20);--pt-dot:rgba(21,128,61,.24);
+ --pt-a:rgba(245,158,11,.20);--pt-b:rgba(20,184,166,.18);--pt-line:rgba(245,158,11,.12);
+}
+:root[data-theme="dark"]{
+ --pt-ring:rgba(239,68,68,.24);--pt-dot:rgba(239,68,68,.30);
+ --pt-a:rgba(59,90,246,.22);--pt-b:rgba(168,85,247,.18);--pt-line:rgba(59,90,246,.13);
+}
+#app::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(circle at 92% 14%,transparent 0 150px,var(--pt-ring) 151px 196px,transparent 197px),
+  radial-gradient(circle at 80% 90%,transparent 0 100px,var(--pt-ring) 101px 132px,transparent 133px),
+  radial-gradient(circle at 30% 84%,transparent 0 58px,var(--pt-ring) 59px 74px,transparent 75px),
+  radial-gradient(circle at 98% 58%,var(--pt-a) 0 180px,transparent 181px),
+  radial-gradient(circle at 36% 4%,var(--pt-b) 0 150px,transparent 151px),
+  radial-gradient(circle at 8% 52%,var(--pt-a) 0 90px,transparent 91px),
+  repeating-linear-gradient(120deg,transparent 0 38px,var(--pt-line) 38px 41px),
+  radial-gradient(var(--pt-dot) 1.6px,transparent 2.2px) 0 0/28px 28px}
+.content{position:relative;z-index:1}
+/* หน้ากราฟ */
+.mc-top{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.mc-top select{width:auto;min-width:140px}.mc-top .mc-i{flex:1;min-width:200px}
+.mc-cols{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;height:240px;align-items:end;padding:28px 4px 0;border-bottom:1px solid var(--line)}
+.mc-col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;color:var(--text)}
+.mc-col .v{font-size:.78rem;font-weight:600;opacity:0;transition:opacity .15s}
+.mc-col:hover .v,.mc-col.on .v{opacity:1}
+.mc-bar{position:relative;width:100%;max-width:46px;min-height:4px;border-radius:9px 9px 3px 3px;opacity:.55;transition:height .45s,opacity .2s;
+ background:repeating-linear-gradient(135deg,var(--accent) 0 2px,transparent 2px 6px)}
+.mc-bar:before{content:"";position:absolute;left:50%;top:-5px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.mc-col:hover .mc-bar{opacity:.85}
+.mc-col.on .mc-bar{opacity:1;background:var(--accent);box-shadow:0 0 24px var(--accent)}
+.mc-col.on .mc-bar:before{background:var(--accent)}
+.mc-lb{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;padding:8px 4px 0;font-size:.78rem;color:var(--muted);text-align:center}
+.mc-lb .on{color:var(--accent-text);font-weight:700}
+.mc-rk{display:grid;gap:10px}
+.mc-rw{display:grid;grid-template-columns:minmax(130px,280px) 1fr 40px;gap:12px;align-items:center;font-size:.92rem}
+.mc-rw span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-rw .t{height:16px;border-radius:7px;background:var(--accent-soft);overflow:hidden}
+.mc-rw .f{height:100%;border-radius:7px;background:var(--accent)}
+.mc-rw b{text-align:right}
+@media(max-width:600px){.mc-rw{grid-template-columns:110px 1fr 32px}.mc-cols{height:200px;gap:4px}}
+
+/* โลโก้วิทยาลัย */
+.logo{background:transparent;border-radius:50%;overflow:hidden;padding:0;box-shadow:none}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.sb-brand .logo{width:46px;height:46px}
+.l .logo{width:72px;height:72px;top:40px;left:44px;background:transparent}
+@media(max-width:760px){.l .logo{width:60px;height:60px;top:22px;left:26px}}
+/* โลโก้วิทยาลัย */
+.logo,.l .logo{background:none;overflow:hidden;border-radius:50%;box-shadow:none}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.sb-brand .logo{width:46px;height:46px}
+.l .logo{width:76px;height:76px}
+/* แท่งกราฟค่อย ๆ ขึ้นจากฐาน (เล่นตอนเปิดหน้า/เปลี่ยนปี/เปลี่ยนอุปกรณ์ ไม่เล่นซ้ำตอนกดเลือกเดือน) */
+@keyframes mc-grow{from{height:0}}
+@keyframes mc-fade{from{opacity:0}}
+@keyframes mc-w{from{width:0}}
+.mc-anim .mc-bar{animation:mc-grow .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*60ms)}
+.mc-anim .mc-col .v{animation:mc-fade .4s ease both;animation-delay:calc(var(--i)*60ms + 700ms)}
+.mc-anim .mc-rw .f{animation:mc-w .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*70ms + 350ms)}

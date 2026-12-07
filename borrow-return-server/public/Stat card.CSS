@@ -1,0 +1,18 @@
+/* การ์ดสถิติแบบกระจก + ลอยขึ้นเมื่อ hover + บรรทัดเปอร์เซ็นต์การเปลี่ยนแปลง
+   ใช้ตัวแปรสีเดิมของธีม จึงเปลี่ยนตามสว่าง (ขาว+เขียว) / มืด (ดำ+แดง) เอง */
+.stat{
+ background:color-mix(in srgb,var(--surface) 78%,transparent);
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .2s}
+.stat:hover{
+ transform:translateY(-5px);border-color:var(--accent);
+ box-shadow:var(--shadow),0 12px 26px -12px var(--accent)}
+.stat.r:hover{border-color:var(--bad);box-shadow:var(--shadow),0 12px 26px -12px var(--bad)}
+.stat .chg{display:inline-flex;align-items:center;gap:4px;margin-top:2px;
+ font-size:.84rem;font-weight:500;color:var(--ok)}
+.stat .chg.bad{color:var(--bad)}
+.stat .chg.flat{color:var(--muted)}
+.stat .chg svg{width:16px;height:16px}
+.stat .chg.down svg{transform:rotate(90deg)}
+.stat .chg.flat svg{display:none}
+@media(prefers-reduced-motion:reduce){.stat:hover{transform:none}}
