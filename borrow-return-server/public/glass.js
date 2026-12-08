@@ -20,18 +20,24 @@ function enh(){
  const days=Array.from({length:7},(_,i)=>{const x=new Date(s);x.setDate(s.getDate()+i);return `<div class="${x.toDateString()===d.toDateString()?'on':''}">${wd[i]}<b>${x.getDate()}</b></div>`}).join('');
  const ev=bor.slice().sort((a,b)=>a.due<b.due?-1:1).slice(0,3).map(l=>`<div class="ev ${over(l)?'bad':''}"><span>${fmt(l.due)}</span><div><b>${esc(item(l.itemId).name)}</b><small>${esc(l.name)}</small></div></div>`).join('')||'<div class="empty">ไม่มีรายการที่ต้องคืน</div>';
  top.querySelector('.cal').innerHTML=`<div class="cd"><big>${d.getDate()}</big><div><b>${d.toLocaleDateString('th-TH',{weekday:'long'})}</b><small>${d.toLocaleDateString('th-TH',{month:'long',year:'numeric'})}</small></div></div><div class="wk">${days}</div><h3 style="font-size:.9rem">กำหนดคืนที่ใกล้ถึง</h3>${ev}`;
- /* เปอร์เซ็นต์เทียบวันก่อน */
+ /* เปอร์เซ็นต์เทียบวันก่อน — แสดงเป็นบรรทัด .chg ใต้ตัวเลข (ยังไม่มีข้อมูลวันก่อน = ไม่แสดง) */
  let sn;try{sn=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){sn={}}
  const t=d.toDateString();if(sn.date!==t)sn={date:t,prev:sn.vals||{},vals:{}};sn.vals=sn.vals||{};sn.prev=sn.prev||{};
  const cards=[...$('stats').querySelectorAll('.stat')];
  cards.forEach((c,i)=>{
-  const b=c.querySelector('b'),l=c.querySelector('b+span');if(!b||!l)return;
-  c.querySelector('.bd')?.remove();c.classList.toggle('hi',i===2&&!c.classList.contains('r'));
-  const k=l.textContent.trim(),v=+b.dataset.n,p=sn.prev[k];sn.vals[k]=v;
-  const e=document.createElement('span');
-  if(typeof p!=='number'||!p){e.className='bd flat';e.textContent='วันนี้'}
-  else{const g=Math.round((v-p)/p*100),good=c.classList.contains('r')?g<0:g>0;e.className='bd'+(g===0?' flat':good?'':' bad');e.innerHTML=g===0?'เท่าเดิม':(g>0?ARW:'<span style="display:inline-flex;transform:rotate(90deg)">'+ARW+'</span>')+Math.abs(g)+'%'}
-  c.append(e);
+  const b=c.querySelector('b'),l=b&&b.parentNode.querySelector('span:not(.chg)');if(!b||!l)return;
+  c.querySelector('.chg')?.remove();c.classList.toggle('hi',i===2&&!c.classList.contains('r'));
+  const k=l.textContent.trim(),v=+b.dataset.n,p=sn.prev[k],e=document.createElement('span');sn.vals[k]=v;
+  /* การ์ด "เกินกำหนด" กดแล้วไปหน้าอนุมัติยืม–คืน (ใช้ data-go เดิมของ app.js) */
+  if(b.dataset.k==='od'){c.dataset.go='return';c.tabIndex=0;c.setAttribute('role','button');c.style.cursor='pointer'}
+  if(typeof p!=='number'||!p){e.className='chg flat';e.textContent='วันนี้'}
+  else{
+   const g=Math.round((v-p)/p*100),good=c.classList.contains('r')?g<0:g>0;
+   e.className='chg'+(g<0?' down':'')+(g===0?' flat':good?'':' bad');
+   e.innerHTML=g===0?'เท่าเดิม':ARW+Math.abs(g)+'%';
+   e.title='เทียบกับวันก่อนหน้า ('+p+' → '+v+')';
+  }
+  b.after(e);
  });
  try{localStorage.setItem(KEY,JSON.stringify(sn))}catch(e){}
  /* ทางลัด */
@@ -51,6 +57,8 @@ function reveal(){
   el.classList.add(...cls);setTimeout(()=>el.classList.remove(...cls),1600);
  });
 }
+/* กด Enter / เว้นวรรค บนการ์ดที่กดได้ = คลิก */
+$('stats').addEventListener('keydown',e=>{const c=e.target.closest('[data-go]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
 const _r=window.render;
 window.render=function(){_r.apply(this,arguments);try{enh();reveal()}catch(e){console.error(e)}};
 if(me)window.render();
